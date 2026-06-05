@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="slides-format" content="viewport">
+    <title>Marcela Resort & Spa x Uber Eats — Final Pilot Proposal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-bg: #0d1117;
+            --color-bg-deep: #060809;
+            --color-surface: #161b22;
+            --color-text: #f0f6fc;
+            --color-text-secondary: #c9d1d9;
+            --color-text-muted: #8b949e;
+            --color-accent-1: #06b6d4;
+            --color-accent-2: #10b981;
+            --color-accent-3: #f59e0b;
+            --color-glass-bg: rgba(255,255,255,0.05);
+            --color-glass-border: rgba(255,255,255,0.08);
+            --color-vignette: rgba(0,0,0,0.5);
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+    </style>
+    <style>
+        :root { --color-bg: #0d1117; --color-text: #f0f6fc; --glow-color-rgb: 6,182,212; }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { background: var(--color-bg); margin: 0; }
+        body { font-family: 'DM Sans', sans-serif; color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+        .deck { width: 100vw; height: 100vh; position: relative; }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.95); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; overflow: hidden; }
+        .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+        .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1100px; padding: clamp(1.5rem, 4vw, 3.5rem); }
+        .nav-controls { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 100; background: var(--color-glass-bg); backdrop-filter: blur(10px); padding: 8px 20px; border-radius: 40px; border: 1px solid var(--color-glass-border); }
+        .nav-btn { width: 36px; height: 36px; border: none; background: var(--color-glass-bg); color: var(--color-accent-1); border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.3s; }
+        .nav-btn:hover { background: var(--color-glass-border); }
+        .slide-dots { display: flex; gap: 6px; }
+        .slide-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-glass-border); cursor: pointer; transition: background 0.3s, transform 0.3s; }
+        .slide-dots .dot.active { background: var(--color-accent-1); transform: scale(1.3); }
+        .slide-counter { font-size: 0.75rem; color: var(--color-text-muted); min-width: 36px; text-align: center; }
+        .reveal { opacity: 0; transform: translateY(20px); }
+        .text-glow { text-shadow: 0 0 20px rgba(var(--glow-color-rgb), 0.5), 0 0 40px rgba(var(--glow-color-rgb), 0.2); }
+        @keyframes float-slow { 0% { transform: translate(0,0) scale(1); } 25% { transform: translate(50px,-40px) scale(1.1); } 50% { transform: translate(-30px,35px) scale(0.92); } 75% { transform: translate(40px,15px) scale(1.06); } 100% { transform: translate(0,0) scale(1); } }
+        @keyframes float-drift { 0% { transform: translate(0,0) scale(1) rotate(0deg); } 33% { transform: translate(-40px,-50px) scale(1.12) rotate(2deg); } 66% { transform: translate(35px,25px) scale(0.9) rotate(-2deg); } 100% { transform: translate(0,0) scale(1) rotate(0deg); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: float-slow 10s ease-in-out infinite; }
+        .blob:nth-child(2) { animation: float-drift 14s ease-in-out infinite; }
+        .blob:nth-child(3) { animation: float-slow 18s ease-in-out infinite reverse; }
+        .slide::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 256px 256px; opacity: 0.03; mix-blend-mode: overlay; }
+        .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 50%, var(--color-vignette) 100%); }
+        .bar-fill { border-radius: 4px; }
+        .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+        .card-glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1.25rem; }
+        .section-tag { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-accent-1); margin-bottom: 0.5rem; }
+        table.data-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+        table.data-table th { background: rgba(6,182,212,0.15); color: #06b6d4; font-weight: 600; text-align: center; padding: 0.5rem 0.4rem; font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid rgba(6,182,212,0.2); }
+        table.data-table td { text-align: center; padding: 0.45rem 0.4rem; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--color-text-secondary); }
+        table.data-table tr:hover td { background: rgba(255,255,255,0.03); }
+        table.data-table td:first-child { text-align: left; color: var(--color-text); font-weight: 500; }
+        .green-val { color: #10b981; font-weight: 600; }
+        .amber-val { color: #f59e0b; font-weight: 600; }
+        .red-val { color: #f87171; font-weight: 600; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; } }
+    </style>
+</head>
+<body>
+<div class="mouse-spotlight" style="position:fixed;inset:0;z-index:99;pointer-events:none;"></div>
+<div class="deck">
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide active" data-slide="1">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:500px;height:500px;top:-120px;right:-100px;background:var(--color-accent-1);opacity:0.14;"></div>
+        <div class="blob" style="width:350px;height:350px;bottom:-80px;left:-60px;background:var(--color-accent-2);opacity:0.10;"></div>
+        <div class="blob" style="width:220px;height:220px;top:45%;left:10%;background:var(--color-accent-3);opacity:0.08;"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content text-center">
+        <div style="font-size:80px;margin-bottom:1rem;animation:float 3s ease-in-out infinite;" class="reveal">🍽️</div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5.5vw,4.2rem);font-weight:900;background:linear-gradient(135deg,#06b6d4,#10b981,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.75rem;line-height:1.1;" class="reveal">Marcela Resort &amp; Spa<br>× Uber Eats</h1>
+        <p style="font-size:clamp(0.75rem,1.2vw,1rem);letter-spacing:6px;text-transform:uppercase;color:var(--color-text-muted);margin-bottom:1.5rem;" class="reveal">Controlled Delivery Pilot — Final Operational Proposal</p>
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;" class="reveal">
+            <span class="badge" style="border:1px solid #06b6d4;color:#06b6d4;">13 SKUs</span>
+            <span class="badge" style="border:1px solid #10b981;color:#10b981;">5 Combos</span>
+            <span class="badge" style="border:1px solid #f59e0b;color:#f59e0b;">No New Payroll</span>
+            <span class="badge" style="border:1px solid #a78bfa;color:#a78bfa;">90-Day Pilot</span>
+            <span class="badge" style="border:1px solid #fb7185;color:#fb7185;">2 Service Windows</span>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 2: EXECUTIVE DECISION -->
+<div class="slide" data-slide="2">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:380px;height:380px;top:-80px;right:-80px;background:var(--color-accent-1);opacity:0.08;"></div>
+        <div class="blob" style="width:250px;height:250px;bottom:-60px;left:-40px;background:var(--color-accent-2);opacity:0.07;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">Executive Decision</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;margin-bottom:0.4rem;" class="reveal">What Roman Is Being Asked to Approve</h2>
+        <p style="color:var(--color-text-muted);font-size:0.9rem;margin-bottom:1.5rem;" class="reveal">A narrow, measurable experiment — not a permanent operational commitment.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;" class="reveal">
+            <div class="card-glass" style="border-left:3px solid #06b6d4;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#06b6d4;margin-bottom:0.5rem;">APPROVE TODAY</div>
+                <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0;">A 90-day Uber Eats pilot with 13 confirmed SKUs + 5 combos, subject to final item-by-item margin validation before launch.</p>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #f59e0b;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#f59e0b;margin-bottom:0.5rem;">CONTROL MECHANISM</div>
+                <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0;">Platform can be paused immediately during kitchen overload, staff shortages, private events, or failed KPI thresholds.</p>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #10b981;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#10b981;margin-bottom:0.5rem;">WHY IT IS LOW-RISK</div>
+                <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0;">Uses existing staff, existing recipes, limited packaging stock, one pickup point at Reception, weekly KPI review, and clear Go/No-Go rules.</p>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #a78bfa;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a78bfa;margin-bottom:0.5rem;">WHAT SUCCESS LOOKS LIKE</div>
+                <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0;">Positive contribution margin after commission + packaging, 4.5+ rating, ≤25 min order-to-handoff, and no disruption to hotel guests.</p>
+            </div>
+        </div>
+        <div class="card-glass reveal" style="margin-top:1rem;text-align:center;border:1px solid rgba(6,182,212,0.2);">
+            <p style="font-style:italic;font-size:0.85rem;color:var(--color-text-secondary);margin:0;">"Approve a controlled pilot, not a full-scale delivery business."</p>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 3: MENU — BREAKFAST -->
+<div class="slide" data-slide="3">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:350px;height:350px;top:-70px;right:-70px;background:#f59e0b;opacity:0.08;"></div>
+        <div class="blob" style="width:250px;height:250px;bottom:-50px;left:-40px;background:var(--color-accent-1);opacity:0.06;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">Service Window 1</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">Breakfast Menu — 9:00 AM to 12:00 PM</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1rem;" class="reveal">Chef Jesús + Cook A + Kitchen Assistant. Two waiters on shift handle delivery logistics.</p>
+        <table class="data-table reveal">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Menu Price</th>
+                    <th>UE Price (+30% approx.)</th>
+                    <th>UE 30% Fee</th>
+                    <th>Net to Marcela</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>🌯 Burrito Mañanero</td><td>$220</td><td>$286</td><td>-$86</td><td class="green-val">$200</td><td>+ Coffee or OJ</td></tr>
+                <tr><td>🥚 Huevos Benedictinos</td><td>$200</td><td>$260</td><td>-$78</td><td class="green-val">$182</td><td>Brunch staple</td></tr>
+                <tr><td>🌮 Chilaquiles</td><td>$160</td><td>$208</td><td>-$62</td><td class="green-val">$146</td><td>High demand</td></tr>
+                <tr><td>🧇 Omelette</td><td>$160</td><td>$208</td><td>-$62</td><td class="green-val">$146</td><td>+ Coffee or OJ</td></tr>
+                <tr><td>🥑 Guacamole</td><td>$150</td><td>$195</td><td>-$59</td><td class="green-val">$136</td><td>Starter / side</td></tr>
+            </tbody>
+        </table>
+        <p style="font-size:0.7rem;color:var(--color-text-muted);margin-top:0.6rem;" class="reveal">* UE price = menu price × 1.30 (minimum uplift to preserve margin after 30% platform fee). Final pricing pending accounting validation.</p>
+    </div>
+</div>
+
+<!-- SLIDE 4: MENU — LUNCH & DINNER -->
+<div class="slide" data-slide="4">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:350px;height:350px;top:-70px;right:-70px;background:var(--color-accent-2);opacity:0.08;"></div>
+        <div class="blob" style="width:250px;height:250px;bottom:-50px;left:-40px;background:var(--color-accent-1);opacity:0.06;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">Service Window 2</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">Lunch &amp; Dinner Menu — 1:00 PM to 9:00 PM</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1rem;" class="reveal">Same kitchen team, afternoon shift. Full menu active. Priority: hotel guests first, then delivery orders.</p>
+        <table class="data-table reveal">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Menu Price</th>
+                    <th>UE Price (~+30%)</th>
+                    <th>UE 30% Fee</th>
+                    <th>Net to Marcela</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>🐙 Pulpo a las Brasas</td><td>$330</td><td>$429</td><td>-$129</td><td class="green-val">$300</td><td class="green-val">✓ Approved</td></tr>
+                <tr><td>🥩 Cola de Res</td><td>$340</td><td>$442</td><td>-$133</td><td class="green-val">$309</td><td class="green-val">✓ Approved</td></tr>
+                <tr><td>🦐 Ceviche Marcela</td><td>$290</td><td>$377</td><td>-$113</td><td class="green-val">$264</td><td class="green-val">✓ Approved</td></tr>
+                <tr><td>🌮 Tacos Baja Camarón</td><td>$200</td><td>$260</td><td>-$78</td><td class="green-val">$182</td><td class="green-val">✓ Approved</td></tr>
+                <tr><td>🍔 Hamburguesa</td><td>$270</td><td>$351</td><td>-$105</td><td class="green-val">$246</td><td class="green-val">✓ Approved</td></tr>
+                <tr><td>🥪 Sandwich Pollo Frito</td><td>$250</td><td>$325</td><td>-$98</td><td class="green-val">$227</td><td class="green-val">✓ Approved</td></tr>
+                <tr><td>🧀 Nachos con Pollo</td><td>$180</td><td>$234</td><td>-$70</td><td class="amber-val">$164</td><td class="amber-val">⚠ Validate</td></tr>
+                <tr><td>🦐 Nachos con Camarón</td><td>$260</td><td>$338</td><td>-$101</td><td class="green-val">$237</td><td class="green-val">✓ Approved</td></tr>
+                <tr><td>🌯 Burrito Arrachera</td><td>$290</td><td>$377</td><td>-$113</td><td class="green-val">$264</td><td class="green-val">✓ Approved</td></tr>
+            </tbody>
+        </table>
+        <p style="font-size:0.7rem;color:var(--color-text-muted);margin-top:0.5rem;" class="reveal">Nachos con Pollo: margin validation required before go-live. If net contribution falls below 45%, reprice or exclude.</p>
+    </div>
+</div>
+
+<!-- SLIDE 5: COMBOS -->
+<div class="slide" data-slide="5">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:380px;height:380px;top:-80px;right:-80px;background:#a78bfa;opacity:0.09;"></div>
+        <div class="blob" style="width:260px;height:260px;bottom:-60px;left:-40px;background:var(--color-accent-3);opacity:0.08;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">Combo Menu</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">5 Combos — Validated &amp; Priced</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1.2rem;" class="reveal">Combos increase average ticket and reduce decision friction for the customer.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.9rem;" class="reveal">
+            <div class="card-glass" style="border-left:3px solid #f59e0b;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#f59e0b;margin-bottom:0.35rem;">☀️ COMBO 1 — MORNING BURRITO</div>
+                <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0 0 0.3rem 0;">Burrito Mañanero + Coffee or Fresh Orange Juice</p>
+                <span style="color:#f59e0b;font-weight:700;font-size:0.9rem;">$265 MXN</span><span style="color:var(--color-text-muted);font-size:0.72rem;margin-left:0.4rem;">Breakfast window only</span>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #10b981;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#10b981;margin-bottom:0.35rem;">🌯 COMBO 2 — ARRACHERA COMBO</div>
+                <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0 0 0.3rem 0;">Burrito de Arrachera + Choice of Soda + French Fries</p>
+                <span style="color:#10b981;font-weight:700;font-size:0.9rem;">$350 MXN</span><span style="color:var(--color-text-muted);font-size:0.72rem;margin-left:0.4rem;">Lunch/Dinner</span>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #06b6d4;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#06b6d4;margin-bottom:0.35rem;">🍔 COMBO 3 — BURGER COMBO</div>
+                <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0 0 0.3rem 0;">Hamburguesa + French Fries + Choice of Soda</p>
+                <span style="color:#06b6d4;font-weight:700;font-size:0.9rem;">$340 MXN</span><span style="color:var(--color-text-muted);font-size:0.72rem;margin-left:0.4rem;">Lunch/Dinner</span>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #a78bfa;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a78bfa;margin-bottom:0.35rem;">🥚 COMBO 4 — OMELETTE MORNING</div>
+                <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0 0 0.3rem 0;">Omelette + Coffee or Fresh Orange Juice</p>
+                <span style="color:#a78bfa;font-weight:700;font-size:0.9rem;">$210 MXN</span><span style="color:var(--color-text-muted);font-size:0.72rem;margin-left:0.4rem;">Breakfast window only</span>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #fb7185;grid-column:1/-1;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#fb7185;margin-bottom:0.35rem;">🥪 COMBO 5 — SANDWICH COMBO</div>
+                <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0 0 0.3rem 0;">Sandwich Pollo Frito + French Fries + Choice of Soda</p>
+                <span style="color:#fb7185;font-weight:700;font-size:0.9rem;">$315 MXN</span><span style="color:var(--color-text-muted);font-size:0.72rem;margin-left:0.4rem;">Lunch/Dinner</span>
+            </div>
+        </div>
+        <p style="font-size:0.7rem;color:var(--color-text-muted);margin-top:0.7rem;" class="reveal">All combo UE prices to be validated with same +30% uplift formula. Final combo list must be locked before platform listing.</p>
+    </div>
+</div>
+
+<!-- SLIDE 6: OPERATIONAL FLOW -->
+<div class="slide" data-slide="6">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:350px;height:350px;top:-70px;right:-70px;background:var(--color-accent-1);opacity:0.09;"></div>
+        <div class="blob" style="width:240px;height:240px;bottom:-50px;left:-40px;background:var(--color-accent-2);opacity:0.07;"></div>
+    </div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content">
+        <div class="section-tag reveal">Operational Flow</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">Order → Kitchen → Waiter → Reception → Driver</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1.2rem;" class="reveal">Every handoff has a time limit, a responsible person, and a visible control point. Target: ≤25 min total.</p>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0.6rem;" class="reveal">
+            <div class="card-glass" style="text-align:center;border-top:2px solid #06b6d4;">
+                <div style="font-size:1.6rem;margin-bottom:0.4rem;">📱</div>
+                <div style="font-size:0.65rem;font-weight:700;color:#06b6d4;letter-spacing:0.08em;text-transform:uppercase;">Step 1</div>
+                <div style="font-size:0.8rem;font-weight:600;margin:0.3rem 0 0.2rem;">Order Received</div>
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">Tablet alert at kitchen expo. Jesús or Cook A confirms within 2 min.</div>
+            </div>
+            <div class="card-glass" style="text-align:center;border-top:2px solid #10b981;">
+                <div style="font-size:1.6rem;margin-bottom:0.4rem;">👨‍🍳</div>
+                <div style="font-size:0.65rem;font-weight:700;color:#10b981;letter-spacing:0.08em;text-transform:uppercase;">Step 2</div>
+                <div style="font-size:0.8rem;font-weight:600;margin:0.3rem 0 0.2rem;">Kitchen Prep</div>
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">Locked recipe. Mise en place. Cook A + Aux. Target: 8–22 min.</div>
+            </div>
+            <div class="card-glass" style="text-align:center;border-top:2px solid #f59e0b;">
+                <div style="font-size:1.6rem;margin-bottom:0.4rem;">📦</div>
+                <div style="font-size:0.65rem;font-weight:700;color:#f59e0b;letter-spacing:0.08em;text-transform:uppercase;">Step 3</div>
+                <div style="font-size:0.8rem;font-weight:600;margin:0.3rem 0 0.2rem;">Pack &amp; QC</div>
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">Kitchen lead seals, labels, timestamps. QC check before closure.</div>
+            </div>
+            <div class="card-glass" style="text-align:center;border-top:2px solid #a78bfa;">
+                <div style="font-size:1.6rem;margin-bottom:0.4rem;">🚶</div>
+                <div style="font-size:0.65rem;font-weight:700;color:#a78bfa;letter-spacing:0.08em;text-transform:uppercase;">Step 4</div>
+                <div style="font-size:0.8rem;font-weight:600;margin:0.3rem 0 0.2rem;">Waiter → Reception</div>
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">Any on-shift waiter (2 per shift) carries bag to Reception. ≤3 min walk.</div>
+            </div>
+            <div class="card-glass" style="text-align:center;border-top:2px solid #fb7185;">
+                <div style="font-size:1.6rem;margin-bottom:0.4rem;">🤝</div>
+                <div style="font-size:0.65rem;font-weight:700;color:#fb7185;letter-spacing:0.08em;text-transform:uppercase;">Step 5</div>
+                <div style="font-size:0.8rem;font-weight:600;margin:0.3rem 0 0.2rem;">Driver Handoff</div>
+                <div style="font-size:0.7rem;color:var(--color-text-muted);">Reception verifies order ID + driver. Logs pickup time. Done.</div>
+            </div>
+        </div>
+        <div class="card-glass reveal" style="margin-top:0.9rem;border:1px solid rgba(6,182,212,0.2);text-align:center;">
+            <p style="font-size:0.8rem;color:var(--color-text-secondary);margin:0;">⚠️ <strong>Key rule:</strong> Drivers never enter the kitchen, restaurant, or guest areas. Reception is the only public-facing pickup point.</p>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 7: STAFFING DETAIL -->
+<div class="slide" data-slide="7">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:var(--color-accent-2);opacity:0.09;"></div>
+        <div class="blob" style="width:240px;height:240px;bottom:-50px;left:-40px;background:var(--color-accent-1);opacity:0.07;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">Staffing Reality</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">Our Actual Team — No New Payroll</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1.1rem;" class="reveal">The pilot is designed around our real headcount, not an ideal scenario.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;" class="reveal">
+            <div class="card-glass" style="border-left:3px solid #10b981;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#10b981;margin-bottom:0.5rem;">🍳 KITCHEN TEAM (Both Shifts)</div>
+                <ul style="font-size:0.8rem;color:var(--color-text-secondary);margin:0;padding-left:1.1rem;line-height:1.9;">
+                    <li><strong>Chef Jesús</strong> — leads, approves, controls quality</li>
+                    <li><strong>Cook A</strong> — primary prep for all delivery items</li>
+                    <li><strong>Kitchen Auxiliary</strong> — mise en place, packaging</li>
+                    <li><strong>Stewart</strong> — dishwashing, keeps station clean</li>
+                </ul>
+                <p style="font-size:0.72rem;color:var(--color-text-muted);margin-top:0.5rem;margin-bottom:0;">Max 2 simultaneous Uber Eats orders during pilot launch phase.</p>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #06b6d4;">
+                <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#06b6d4;margin-bottom:0.5rem;">🏨 FRONT OF HOUSE (Both Shifts)</div>
+                <ul style="font-size:0.8rem;color:var(--color-text-secondary);margin:0;padding-left:1.1rem;line-height:1.9;">
+                    <li><strong>2 Waiters per shift</strong> — either one carries packed bag to Reception when ready</li>
+                    <li><strong>Reception</strong> — receives bag, verifies driver, logs handoff time</li>
+                </ul>
+                <p style="font-size:0.72rem;color:var(--color-text-muted);margin-top:0.5rem;margin-bottom:0;">Waiter trip to Reception takes ≤3 min. Does not disrupt table service if timed correctly.</p>
+            </div>
+        </div>
+        <table class="data-table reveal">
+            <thead>
+                <tr><th>Role</th><th>Responsible</th><th>Backup</th><th>Reports To</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Menu / Recipes / QC</td><td>Chef Jesús</td><td>Cook A</td><td>GM + Roman</td></tr>
+                <tr><td>Tablet / Order Acceptance</td><td>Cook A (kitchen expo)</td><td>Chef Jesús / MOD</td><td>Chef Jesús</td></tr>
+                <tr><td>Packing &amp; Sealing</td><td>Kitchen Auxiliary</td><td>Cook A</td><td>Chef Jesús</td></tr>
+                <tr><td>Transit Kitchen → Reception</td><td>On-shift Waiter</td><td>Other Waiter / MOD</td><td>MOD</td></tr>
+                <tr><td>Driver Handoff + Log</td><td>Reception</td><td>MOD</td><td>GM</td></tr>
+                <tr><td>Weekly KPI Review</td><td>GM</td><td>Accounting</td><td>Roman</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- SLIDE 8: PREP TIMES -->
+<div class="slide" data-slide="8">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:var(--color-accent-3);opacity:0.09;"></div>
+        <div class="blob" style="width:230px;height:230px;bottom:-50px;left:-40px;background:var(--color-accent-2);opacity:0.07;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">Kitchen Timing</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">Prep Times &amp; Load Control</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1rem;" class="reveal">Delivery only works if Chef Jesús's team is not forced to improvise while serving hotel guests.</p>
+        <table class="data-table reveal" style="margin-bottom:0.9rem;">
+            <thead>
+                <tr><th>Category</th><th>Items</th><th>Target Prep</th><th>Prep Rule</th><th>Risk Control</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Drinks / Cold</td><td>Coffee, OJ, Soda, Agua</td><td class="green-val">2–4 min</td><td>Pre-portioned / cold storage</td><td>Remove if stock not ready</td></tr>
+                <tr><td>Breakfast</td><td>Omelette, Huevos, Chilaq., Burrito</td><td class="green-val">8–12 min</td><td>Fixed garnish + container fit test</td><td>No custom plating for delivery</td></tr>
+                <tr><td>Lunch Starters</td><td>Guacamole, Ceviche, Nachos</td><td class="green-val">8–12 min</td><td>Pre-mise en place before service</td><td>Pause during in-house rush</td></tr>
+                <tr><td>Mains</td><td>Hamburguesa, Sandwich, Tacos, Burrito</td><td class="amber-val">12–18 min</td><td>Assembled from prepped components</td><td>Cap at 2 orders simultaneously</td></tr>
+                <tr><td>Premium Mains</td><td>Pulpo, Cola de Res</td><td class="amber-val">18–22 min</td><td>Requires prep discipline + mise en place</td><td>Limit to 1 per order window</td></tr>
+            </tbody>
+        </table>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;" class="reveal">
+            <div class="card-glass" style="border-top:2px solid #10b981;">
+                <div style="font-size:0.65rem;font-weight:700;color:#10b981;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">Pre-Shift Checklist</div>
+                <ul style="font-size:0.75rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.8;">
+                    <li>Confirm available SKUs</li>
+                    <li>Confirm packaging stock</li>
+                    <li>Confirm station owner</li>
+                    <li>Confirm order cap for period</li>
+                </ul>
+            </div>
+            <div class="card-glass" style="border-top:2px solid #f59e0b;">
+                <div style="font-size:0.65rem;font-weight:700;color:#f59e0b;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">Service Priority</div>
+                <ol style="font-size:0.75rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.8;">
+                    <li>Hotel guests &amp; in-house dining</li>
+                    <li>Already accepted UE orders</li>
+                    <li>New UE orders only if capacity allows</li>
+                </ol>
+            </div>
+            <div class="card-glass" style="border-top:2px solid #06b6d4;">
+                <div style="font-size:0.65rem;font-weight:700;color:#06b6d4;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">Order Cap — Launch Phase</div>
+                <p style="font-size:0.75rem;color:var(--color-text-secondary);margin:0;">Start at max 2 active orders simultaneously. Scale only after team proves consistent ≤25 min timing for 5 consecutive orders.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 9: PACKAGING -->
+<div class="slide" data-slide="9">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:#a78bfa;opacity:0.09;"></div>
+        <div class="blob" style="width:240px;height:240px;bottom:-50px;left:-40px;background:var(--color-accent-3);opacity:0.07;"></div>
+    </div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content">
+        <div class="section-tag reveal">Packaging System</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">Packaging by Item Type — Sourced &amp; Costed</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1rem;" class="reveal">Every bag leaving Marcela must look controlled, sealed and premium. All materials sourced via Uline Mexico.</p>
+        <table class="data-table reveal" style="margin-bottom:0.9rem;">
+            <thead>
+                <tr><th>Item Type</th><th>Container</th><th>Outer Bag</th><th>Branding</th><th>Est. Cost/Order (MXN)</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Breakfast items / Starters</td><td>Plastic container 16–24oz (Uline S-20512/13)</td><td>Kraft paper bag 8×4×13"</td><td>Marcelita stamp or wrap band</td><td class="green-val">$15–20</td></tr>
+                <tr><td>Hamburguesa / Sandwich</td><td>Carryout box 100oz (Uline S-25902)</td><td>Kraft paper bag</td><td>Marcelita stamp</td><td class="green-val">$22–28</td></tr>
+                <tr><td>Pulpo / Cola de Res</td><td>Aluminum tray medium (Uline S-22408)</td><td>Kraft jumbo bag</td><td>Printed wrap band with logo</td><td class="amber-val">$28–35</td></tr>
+                <tr><td>Soups / Sauces</td><td>Paper container 16–24oz (Uline S-21360)</td><td>Inside main bag</td><td>Wrap band</td><td class="green-val">$8–14</td></tr>
+                <tr><td>Combos (multi-item)</td><td>Mixed containers in kraft jumbo bag</td><td>Jumbo kraft bag</td><td>Stamp + printed band</td><td class="amber-val">$32–45</td></tr>
+            </tbody>
+        </table>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;" class="reveal">
+            <div class="card-glass" style="border-left:3px solid #10b981;">
+                <div style="font-size:0.65rem;font-weight:700;color:#10b981;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">Branding Options</div>
+                <ul style="font-size:0.77rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.8;">
+                    <li><strong>Rubber stamp</strong> on kraft bag — $600 MXN + IVA (one-time)</li>
+                    <li><strong>Printed wrap band</strong> — 100 pcs $500 / 200 pcs $850 / 500 pcs $1,950</li>
+                    <li>Dish name can be hand-written on band</li>
+                </ul>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #06b6d4;">
+                <div style="font-size:0.65rem;font-weight:700;color:#06b6d4;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">Initial Stock Budget</div>
+                <p style="font-size:0.77rem;color:var(--color-text-secondary);margin:0 0 0.3rem 0;">Approx. <strong style="color:#06b6d4;">$3,000–3,500 MXN</strong> for pilot launch stock.</p>
+                <p style="font-size:0.72rem;color:var(--color-text-muted);margin:0;">Reorder point: trigger when stock reaches 7 days of estimated usage. Reorder before, not after, running out.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 10: RECEPTION HANDOFF DETAIL -->
+<div class="slide" data-slide="10">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:#fb7185;opacity:0.09;"></div>
+        <div class="blob" style="width:240px;height:240px;bottom:-50px;left:-40px;background:var(--color-accent-1);opacity:0.07;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">Reception Protocol</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">Reception: The Final Control Point</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1.1rem;" class="reveal">Because Marcela is a hillside boutique hotel — not a street-level restaurant — Reception is the only logical and secure pickup point.</p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.9rem;margin-bottom:0.9rem;" class="reveal">
+            <div class="card-glass">
+                <div style="font-size:0.65rem;font-weight:700;color:#06b6d4;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">📍 Setup</div>
+                <ul style="font-size:0.77rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.8;">
+                    <li>One designated counter area</li>
+                    <li>Small sign: "Uber Eats Pickup"</li>
+                    <li>Bag stored upright and visible</li>
+                    <li>Physical order log sheet kept here</li>
+                </ul>
+            </div>
+            <div class="card-glass">
+                <div style="font-size:0.65rem;font-weight:700;color:#10b981;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">✅ Handoff Sequence</div>
+                <ol style="font-size:0.77rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.9;">
+                    <li>Driver states Order ID</li>
+                    <li>Reception verifies driver name / app</li>
+                    <li>Reception checks sealed bag label</li>
+                    <li>Driver receives bag</li>
+                    <li>Pickup time is logged</li>
+                </ol>
+            </div>
+            <div class="card-glass">
+                <div style="font-size:0.65rem;font-weight:700;color:#f59e0b;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">⚡ Escalation Cases</div>
+                <ul style="font-size:0.77rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.8;">
+                    <li><strong>Early driver:</strong> Ask to wait at pickup area</li>
+                    <li><strong>Late driver:</strong> Log time; do not reopen bag</li>
+                    <li><strong>Wrong driver:</strong> Call MOD immediately</li>
+                    <li><strong>Guest in area:</strong> Keep process at Reception only</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-glass reveal" style="border:1px solid rgba(251,113,133,0.2);">
+            <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0;"><strong style="color:#fb7185;">Why Reception and not another point:</strong> Drivers must not wander through guest areas, terraces, pool zone, or the kitchen corridor. Reception controls access, logs every pickup, and is the only staffed 24-hour point. This protects both the hotel's brand and operational privacy.</p>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 11: PAUSE POLICY -->
+<div class="slide" data-slide="11">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:#f87171;opacity:0.09;"></div>
+        <div class="blob" style="width:240px;height:240px;bottom:-50px;left:-40px;background:var(--color-accent-3);opacity:0.07;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">Pause Policy</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">When We Turn Uber Eats Off</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1.1rem;" class="reveal">This is the most important operational safeguard. Pausing protects reviews, guest service, and staff morale.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;" class="reveal">
+            <div class="card-glass" style="border-left:3px solid #f87171;">
+                <div style="font-size:0.65rem;font-weight:700;color:#f87171;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem;">🔴 Immediate Pause Triggers</div>
+                <ul style="font-size:0.8rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.9;">
+                    <li>Kitchen has 2+ active delivery orders AND in-house demand rises</li>
+                    <li>Order-to-handoff exceeds 25 min for 3 consecutive orders</li>
+                    <li>Packaging stock is incomplete</li>
+                    <li>Chef Jesús / MOD sees staffing shortage</li>
+                    <li>Private event or brunch overload</li>
+                    <li>Any food safety concern</li>
+                </ul>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #10b981;">
+                <div style="font-size:0.65rem;font-weight:700;color:#10b981;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem;">🟢 Restart Conditions</div>
+                <ul style="font-size:0.8rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.9;">
+                    <li>Backlog fully cleared</li>
+                    <li>Chef Jesús confirms kitchen capacity</li>
+                    <li>Reception pickup point is staffed</li>
+                    <li>Required packaging is available</li>
+                    <li>MOD records reason + restart time in log</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-glass reveal" style="border:1px solid rgba(255,255,255,0.07);">
+            <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0;">
+                <strong>Authority chain:</strong> Chef Jesús controls kitchen capacity pause. MOD controls guest/service impact decisions. Roman receives weekly summary — not a notification for every minor pause. This keeps operations autonomous and reporting clean.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 12: 21-DAY REHEARSAL -->
+<div class="slide" data-slide="12">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:var(--color-accent-1);opacity:0.09;"></div>
+        <div class="blob" style="width:240px;height:240px;bottom:-50px;left:-40px;background:#a78bfa;opacity:0.07;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">21-Day Rehearsal Protocol</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">Before Going Live, We Validate the System</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1.1rem;" class="reveal">The rehearsal tests timing, packaging, waiter transit, reception handoff, and team behavior — not only food quality.</p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.9rem;margin-bottom:0.9rem;" class="reveal">
+            <div class="card-glass" style="border-top:2px solid #06b6d4;">
+                <div style="font-size:0.65rem;font-weight:700;color:#06b6d4;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">WEEK 1 — Timing Sprint</div>
+                <ul style="font-size:0.77rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.8;">
+                    <li>Run each SKU twice during service</li>
+                    <li>Record true prep times per item</li>
+                    <li>Identify which items need more mise en place</li>
+                    <li>Lock recipe + portion size</li>
+                    <li>Remove items that can't hit ≤22 min</li>
+                </ul>
+            </div>
+            <div class="card-glass" style="border-top:2px solid #10b981;">
+                <div style="font-size:0.65rem;font-weight:700;color:#10b981;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">WEEK 2 — Pack &amp; Transit</div>
+                <ul style="font-size:0.77rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.8;">
+                    <li>Pack every item in chosen containers</li>
+                    <li>Waiter carries kitchen → Reception</li>
+                    <li>Check: leaks, temperature, visual quality</li>
+                    <li>Confirm label clarity and bag seal</li>
+                    <li>Train full Reception handoff routine</li>
+                </ul>
+            </div>
+            <div class="card-glass" style="border-top:2px solid #f59e0b;">
+                <div style="font-size:0.65rem;font-weight:700;color:#f59e0b;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;">WEEK 3 — Full Dress Rehearsal</div>
+                <ul style="font-size:0.77rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:1.8;">
+                    <li>Simulated orders with real timing pressure</li>
+                    <li>Both windows tested (breakfast + lunch)</li>
+                    <li>Reception handoff drills with log</li>
+                    <li>5 consecutive clean orders required</li>
+                    <li>Final Go/No-Go meeting with GM + Chef</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-glass reveal" style="border:1px solid rgba(6,182,212,0.2);text-align:center;">
+            <p style="font-size:0.82rem;color:var(--color-text-secondary);margin:0;"><strong style="color:#06b6d4;">Go/No-Go criteria:</strong> ≤25 min total time · 0 packaging failures · 0 handoff errors · 5 clean consecutive orders · all margins validated</p>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 13: FINANCIAL SUMMARY -->
+<div class="slide" data-slide="13">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:var(--color-accent-2);opacity:0.09;"></div>
+        <div class="blob" style="width:240px;height:240px;bottom:-50px;left:-40px;background:var(--color-accent-3);opacity:0.07;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">Financial Reality Check</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">Contribution After Commission + Packaging</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1rem;" class="reveal">Conservative view. Formula: UE Price − Platform Fee (30%) − Packaging Cost = Estimated Net Contribution.</p>
+        <table class="data-table reveal" style="margin-bottom:0.9rem;">
+            <thead>
+                <tr><th>Item</th><th>UE Price</th><th>−30% Fee</th><th>Net to Marcela</th><th>−Packaging</th><th>Contribution</th><th>Margin</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>🐙 Pulpo a las Brasas</td><td>$429</td><td>-$129</td><td>$300</td><td>-$32</td><td class="green-val">$268</td><td class="green-val">62%</td></tr>
+                <tr><td>🥩 Cola de Res</td><td>$442</td><td>-$133</td><td>$309</td><td>-$32</td><td class="green-val">$277</td><td class="green-val">63%</td></tr>
+                <tr><td>🦐 Ceviche Marcela</td><td>$377</td><td>-$113</td><td>$264</td><td>-$20</td><td class="green-val">$244</td><td class="green-val">65%</td></tr>
+                <tr><td>🍔 Hamburguesa</td><td>$351</td><td>-$105</td><td>$246</td><td>-$25</td><td class="green-val">$221</td><td class="green-val">63%</td></tr>
+                <tr><td>🥪 Sandwich Pollo Frito</td><td>$325</td><td>-$98</td><td>$227</td><td>-$22</td><td class="green-val">$205</td><td class="green-val">63%</td></tr>
+                <tr><td>🌯 Burrito Arrachera</td><td>$377</td><td>-$113</td><td>$264</td><td>-$20</td><td class="green-val">$244</td><td class="green-val">65%</td></tr>
+                <tr><td>🧀 Nachos con Pollo</td><td>$234</td><td>-$70</td><td>$164</td><td>-$20</td><td class="amber-val">$144</td><td class="amber-val">62%*</td></tr>
+            </tbody>
+        </table>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;" class="reveal">
+            <div class="card-glass" style="border-left:3px solid #f59e0b;">
+                <p style="font-size:0.77rem;color:var(--color-text-secondary);margin:0;"><strong style="color:#f59e0b;">Note:</strong> Contribution % above refers to net revenue after platform fee. Recipe cost not yet deducted here — that requires final cost sheets from Chef Jesús. Accounting validation required: VAT, exact commission contract, promotions.</p>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #10b981;">
+                <div style="font-size:0.65rem;font-weight:700;color:#10b981;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.3rem;">Minimum Threshold Rule</div>
+                <p style="font-size:0.77rem;color:var(--color-text-secondary);margin:0;">Remove, reprice, or redesign any SKU with less than 45% net contribution margin after platform fee + packaging + recipe cost.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 14: KPI DASHBOARD -->
+<div class="slide" data-slide="14">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:340px;height:340px;top:-70px;right:-70px;background:var(--color-accent-1);opacity:0.09;"></div>
+        <div class="blob" style="width:240px;height:240px;bottom:-50px;left:-40px;background:#a78bfa;opacity:0.07;"></div>
+    </div>
+    <div class="content">
+        <div class="section-tag reveal">90-Day KPI Dashboard</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:700;margin-bottom:0.3rem;" class="reveal">What We Measure Every Week</h2>
+        <p style="color:var(--color-text-muted);font-size:0.82rem;margin-bottom:1rem;" class="reveal">Roman sees a short operational dashboard — not a vague status update.</p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-bottom:1rem;" class="reveal">
+            <div class="card-glass" style="border-top:2px solid #10b981;text-align:center;">
+                <div style="font-size:1.4rem;margin-bottom:0.3rem;">⭐</div>
+                <div style="font-size:0.65rem;font-weight:700;color:#10b981;letter-spacing:0.08em;text-transform:uppercase;">Quality</div>
+                <ul style="font-size:0.7rem;color:var(--color-text-muted);text-align:left;padding-left:1rem;margin:0.4rem 0 0;line-height:1.8;">
+                    <li>Rating ≥ 4.5</li>
+                    <li>Complaints / refunds</li>
+                    <li>Packaging failures</li>
+                </ul>
+            </div>
+            <div class="card-glass" style="border-top:2px solid #06b6d4;text-align:center;">
+                <div style="font-size:1.4rem;margin-bottom:0.3rem;">⏱️</div>
+                <div style="font-size:0.65rem;font-weight:700;color:#06b6d4;letter-spacing:0.08em;text-transform:uppercase;">Speed</div>
+                <ul style="font-size:0.7rem;color:var(--color-text-muted);text-align:left;padding-left:1rem;margin:0.4rem 0 0;line-height:1.8;">
+                    <li>Order-to-handoff ≤25 min</li>
+                    <li>Prep time by SKU</li>
+                    <li>Pause events / shift</li>
+                </ul>
+            </div>
+            <div class="card-glass" style="border-top:2px solid #f59e0b;text-align:center;">
+                <div style="font-size:1.4rem;margin-bottom:0.3rem;">💰</div>
+                <div style="font-size:0.65rem;font-weight:700;color:#f59e0b;letter-spacing:0.08em;text-transform:uppercase;">Finance</div>
+                <ul style="font-size:0.7rem;color:var(--color-text-muted);text-align:left;padding-left:1rem;margin:0.4rem 0 0;line-height:1.8;">
+                    <li>Orders / week</li>
+                    <li>Average ticket</li>
+                    <li>Net contribution</li>
+                </ul>
+            </div>
+            <div class="card-glass" style="border-top:2px solid #a78bfa;text-align:center;">
+                <div style="font-size:1.4rem;margin-bottom:0.3rem;">📋</div>
+                <div style="font-size:0.65rem;font-weight:700;color:#a78bfa;letter-spacing:0.08em;text-transform:uppercase;">Menu</div>
+                <ul style="font-size:0.7rem;color:var(--color-text-muted);text-align:left;padding-left:1rem;margin:0.4rem 0 0;line-height:1.8;">
+                    <li>Best sellers</li>
+                    <li>Low-margin items</li>
+                    <li>Items to remove / reprice</li>
+                </ul>
+            </div>
+        </div>
+        <table class="data-table reveal">
+            <thead>
+                <tr><th>Month</th><th>Target Orders/Week</th><th>Avg. Ticket</th><th>Est. Gross Sales/Month</th><th>Focus</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1 — Soft Launch</td><td>12</td><td>$380</td><td class="amber-val">~$18,200</td><td>Fix operations, not volume</td></tr>
+                <tr><td>2 — Growth</td><td>20</td><td>$400</td><td class="green-val">~$32,000</td><td>Keep / reprice / remove SKUs</td></tr>
+                <tr><td>3 — Target</td><td>25+</td><td>$420</td><td class="green-val">~$42,000+</td><td>Scale only if quality holds</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- SLIDE 15: FINAL ASK -->
+<div class="slide" data-slide="15">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:500px;height:500px;top:-120px;right:-100px;background:var(--color-accent-1);opacity:0.13;"></div>
+        <div class="blob" style="width:350px;height:350px;bottom:-80px;left:-60px;background:var(--color-accent-2);opacity:0.10;"></div>
+        <div class="blob" style="width:220px;height:220px;top:40%;left:12%;background:var(--color-accent-3);opacity:0.08;"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content">
+        <div class="section-tag reveal" style="text-align:center;">Final Ask</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.9rem,3.8vw,3rem);font-weight:900;text-align:center;margin-bottom:0.4rem;background:linear-gradient(135deg,#06b6d4,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" class="reveal">Approve a Controlled Pilot<br>With Clear Stop Rules</h2>
+        <p style="color:var(--color-text-muted);font-size:0.88rem;text-align:center;margin-bottom:1.3rem;" class="reveal">If the numbers and operation work, we continue. If not, we stop quickly — before ratings or guests are affected.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.1rem;" class="reveal">
+            <div class="card-glass" style="border-left:3px solid #06b6d4;">
+                <div style="font-size:0.65rem;font-weight:700;color:#06b6d4;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem;">✅ DECISIONS NEEDED TODAY</div>
+                <ol style="font-size:0.8rem;color:var(--color-text-secondary);padding-left:1.1rem;margin:0;line-height:2;">
+                    <li>Approve 13 SKUs + 5 combos for validation</li>
+                    <li>Approve packaging stock budget (~$3,500 MXN)</li>
+                    <li>Confirm Reception as sole pickup point</li>
+                    <li>Approve 21-day rehearsal protocol</li>
+                    <li>Approve 90-day pilot after Go/No-Go pass</li>
+                </ol>
+            </div>
+            <div class="card-glass" style="border-left:3px solid #f87171;">
+                <div style="font-size:0.65rem;font-weight:700;color:#f87171;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem;">🛑 STOP / CHANGE RULES</div>
+                <ul style="font-size:0.8rem;color:var(--color-text-secondary);padding-left:1rem;margin:0;line-height:2;">
+                    <li>Poor or declining rating trend</li>
+                    <li>Negative contribution margin post-recipe cost</li>
+                    <li>Repeated late handoffs (&gt;25 min average)</li>
+                    <li>Guest service impact confirmed</li>
+                    <li>Unmanageable staff burden</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-glass reveal" style="text-align:center;border:1px solid rgba(6,182,212,0.2);">
+            <p style="font-style:italic;font-size:0.92rem;color:var(--color-text-secondary);margin:0;">"This is not a big bet. It is a controlled experiment with measurable upside and limited downside."</p>
+        </div>
+    </div>
+</div>
+
+</div><!-- end deck -->
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="changeSlide(-1)">&#8249;</button>
+    <div class="slide-dots" id="dots"></div>
+    <button class="nav-btn" onclick="changeSlide(1)">&#8250;</button>
+    <span class="slide-counter" id="counter">1 / 15</span>
+</div>
+
+<script>
+    let current = 1;
+    const total = document.querySelectorAll('.slide').length;
+    const dotsContainer = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+    for (let i = 1; i <= total; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i === 1 ? ' active' : ''); dot.onclick = () => goToSlide(i); dotsContainer.appendChild(dot); }
+    function goToSlide(n) {
+        const prev = document.querySelector('.slide.active');
+        const next = document.querySelector(`.slide[data-slide="${n}"]`);
+        if (prev) prev.classList.remove('active');
+        if (next) { next.classList.add('active'); animateSlide(next); }
+        current = n; updateNav();
+    }
+    function changeSlide(dir) { let next = current + dir; if (next < 1) next = total; if (next > total) next = 1; goToSlide(next); }
+    function updateNav() { document.querySelectorAll('.dot').forEach((d, i) => { d.classList.toggle('active', i + 1 === current); }); counter.textContent = current + ' / ' + total; }
+    document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); } });
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+    document.addEventListener('touchend', (e) => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
+    function animateSlide(slide) {
+        slide.querySelectorAll('.reveal').forEach((el, i) => {
+            el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(20px)';
+            el.offsetHeight;
+            const delay = i * 0.08;
+            el.style.transition = `opacity 0.35s ease ${delay}s, transform 0.35s ease ${delay}s`;
+            el.style.opacity = '1'; el.style.transform = 'translateY(0px)';
+        });
+    }
+    document.addEventListener('mousemove', (e) => {
+        const s = document.querySelector('.mouse-spotlight');
+        if (s) s.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(6,182,212,0.05), transparent 40%)`;
+    });
+    window.initParticles = function(canvas, options) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+        const interactive = options.interactive !== false;
+        const count = options.count || (interactive ? 45 : 18);
+        let mx = -1000, my = -1000;
+        const particles = Array.from({ length: count }, () => ({
+            x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+            size: Math.random() * 2 + 0.8, alpha: Math.random() * 0.3 + 0.1
+        }));
+        if (interactive) { canvas.addEventListener('mousemove', (e) => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }); canvas.addEventListener('mouseleave', () => { mx = -1000; my = -1000; }); }
+        (function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                if (interactive) { const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx*dx+dy*dy); if (dist < 100) { const f = (100-dist)/100*2; p.vx += (dx/dist)*f*0.1; p.vy += (dy/dist)*f*0.1; } }
+                p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy;
+                if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(6,182,212,${p.alpha})`; ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        })();
+    };
+    document.querySelectorAll('.particle-canvas').forEach(c => window.initParticles(c, { interactive: true, count: 45 }));
+    document.querySelectorAll('.particle-canvas-ambient').forEach(c => window.initParticles(c, { interactive: false, count: 18 }));
+    try { animateSlide(document.querySelector('.slide.active')); } catch(e) {}
+</script>
+</body>
+</html>
